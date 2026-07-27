@@ -54,3 +54,14 @@ Niemals echte Exporte, Kontodaten, Adressen oder echte Transaktionsbeträge comm
 ## Wichtig
 
 Dieses Projekt ist eine Berechnungshilfe und keine steuerliche Beratung. Änderungen an der Rechenlogik (Fristen, Kostenbasis, Gebühren) bitte im PR mit Quelle begründen (z. B. BMF-Schreiben) – und im Zweifel als Issue diskutieren, bevor Code entsteht.
+
+## Release (Maintainer)
+
+1. Version in `pyproject.toml` und `steuerbericht/__init__.py` erhöhen, committen
+2. Tag pushen:
+
+   ```bash
+   git tag v1.1.0 && git push origin v1.1.0
+   ```
+
+Die Publish-Pipeline testet, baut sdist + Wheel, erstellt das GitHub-Release mit den Artefakten und veröffentlicht via Trusted Publishing (OIDC, ohne Token) auf PyPI.
