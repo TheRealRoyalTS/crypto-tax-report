@@ -5,8 +5,8 @@ Danke für dein Interesse! Beiträge sind willkommen – besonders **neue Börse
 ## Setup
 
 ```bash
-git clone https://github.com/TheRealRoyalTS/Bitpanda-CSV-TO-Steuerbericht.git
-cd Bitpanda-CSV-TO-Steuerbericht
+git clone https://github.com/TheRealRoyalTS/crypto-tax-report.git
+cd crypto-tax-report
 pip install -e . pytest
 python -m pytest tests/
 ```

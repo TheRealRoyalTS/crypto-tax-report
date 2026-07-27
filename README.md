@@ -1,6 +1,6 @@
 # Krypto-Steuerbericht
 
-![Tests](https://github.com/TheRealRoyalTS/Bitpanda-CSV-TO-Steuerbericht/actions/workflows/tests.yml/badge.svg)
+![Tests](https://github.com/TheRealRoyalTS/crypto-tax-report/actions/workflows/tests.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 Erstellt aus den Transaktions-Exporten deiner Krypto-Börsen einen nachvollziehbaren Steuerreport für die deutsche Steuererklärung (Anlage SO): Gewinne/Verluste nach FIFO, Jahresfrist je Kauf-Tranche, Ausgabe als PDF, CSV, XLSX – inklusive vollständigem Prüfnachweis.
@@ -27,7 +27,7 @@ Der Autor übernimmt keine Haftung für die Richtigkeit, Vollständigkeit oder r
 ## Installation & Usage
 
 ```bash
-pip install git+https://github.com/TheRealRoyalTS/Bitpanda-CSV-TO-Steuerbericht.git
+pip install git+https://github.com/TheRealRoyalTS/crypto-tax-report.git
 ```
 
 Exporte in einen Ordner `upload/` legen (oder per `--input` angeben) und ausführen:

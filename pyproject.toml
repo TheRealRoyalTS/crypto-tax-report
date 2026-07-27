@@ -14,7 +14,7 @@ keywords = ["crypto", "tax", "bitpanda", "kraken", "fifo", "steuererklaerung"]
 dependencies = ["pandas", "matplotlib", "openpyxl"]
 
 [project.urls]
-Repository = "https://github.com/TheRealRoyalTS/Bitpanda-CSV-TO-Steuerbericht"
+Repository = "https://github.com/TheRealRoyalTS/crypto-tax-report"
 
 [project.scripts]
 krypto-steuerbericht = "steuerbericht.cli:main"
