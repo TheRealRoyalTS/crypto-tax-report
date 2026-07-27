@@ -9,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from fifo import Warnings, calculate_fifo_gains, is_tax_free, year_summary  # noqa: E402
+from steuerbericht.fifo import Warnings, calculate_fifo_gains, is_tax_free, year_summary  # noqa: E402
 
 HEADER = "Bitpanda Export\n,,,\n,,,\n,,,\n,,,\n,,,\n"
 COLUMNS = ("Transaction ID,Timestamp,Transaction Type,In/Out,Amount Fiat,Fiat,"
@@ -171,7 +171,7 @@ class TestGeneral:
 
 class TestHoldings:
     def test_remaining_holdings_after_partial_sale(self):
-        from fifo import run_fifo
+        from steuerbericht.fifo import run_fifo
         df = make_df([
             row("2024-01-01T10:00:00Z", "buy", "incoming", 1000, 1.0),
             row("2024-02-01T10:00:00Z", "buy", "incoming", 2000, 1.0),

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krypto-Steuerbericht – FIFO-Steuerreports aus Börsen-Exporten, lokal & Open Source</title>
+<meta name="description" content="Open-Source-Tool für die deutsche Krypto-Steuererklärung: FIFO-Berechnung je Kauf-Tranche aus Bitpanda- und Kraken-Exporten. Läuft komplett lokal – keine Cloud, kein Abo.">
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1c2438; --text:#e8ecf4; --muted:#9aa7bd;
+    --accent:#5eead4; --accent2:#7dd3fc; --border:#2a3550; --warn:#fbbf24;
+    --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,'Segoe UI',sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+  header{padding:88px 0 56px;text-align:center;
+    background:radial-gradient(ellipse 90% 60% at 50% -10%, #1e3a5f55, transparent)}
+  .badge{display:inline-block;font-size:13px;color:var(--accent);border:1px solid var(--border);
+    border-radius:99px;padding:4px 14px;margin-bottom:22px;letter-spacing:.4px}
+  h1{font-size:clamp(30px,5.4vw,46px);line-height:1.15;font-weight:800;letter-spacing:-.02em}
+  h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);max-width:620px;margin:18px auto 0;font-size:18px}
+  .cta{margin-top:32px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;padding:12px 26px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px}
+  .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#08111f}
+  .btn-ghost{color:var(--text);border:1px solid var(--border)}
+  .btn-ghost:hover{border-color:var(--accent)}
+  section{padding:44px 0}
+  h2{font-size:24px;margin-bottom:20px;letter-spacing:-.01em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px}
+  .card h3{font-size:16px;margin-bottom:8px;color:var(--accent)}
+  .card p{color:var(--muted);font-size:14.5px}
+  pre{background:var(--panel2);border:1px solid var(--border);border-radius:12px;
+    padding:18px 20px;overflow-x:auto;font-family:var(--mono);font-size:14px;line-height:1.7}
+  pre .c{color:var(--muted)}
+  pre .g{color:var(--accent)}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--border);
+    border-radius:14px;overflow:hidden;font-size:15px}
+  th,td{padding:12px 18px;text-align:left;border-bottom:1px solid var(--border)}
+  th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.6px}
+  tr:last-child td{border-bottom:none}
+  .ok{color:var(--accent)}
+  .disclaimer{background:#2a230f;border:1px solid #4d3f1a;border-radius:14px;padding:20px 24px;
+    color:#e7d9ac;font-size:14.5px}
+  .disclaimer strong{color:var(--warn)}
+  footer{padding:48px 0 60px;color:var(--muted);font-size:14px;text-align:center;
+    border-top:1px solid var(--border);margin-top:30px}
+  footer a{color:var(--accent2);text-decoration:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="badge">Open Source · MIT · 100 % lokal</span>
+    <h1>Krypto-Steuerreport aus deinen Börsen-Exporten.<br><em>Ohne Cloud. Ohne Abo.</em></h1>
+    <p class="sub">FIFO-Berechnung je Kauf-Tranche für die deutsche Steuererklärung (Anlage SO) –
+      aus Bitpanda- und Kraken-Exporten, mit vollständigem Prüfnachweis. Deine Daten bleiben auf deinem Rechner.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/TheRealRoyalTS/Bitpanda-CSV-TO-Steuerbericht">Auf GitHub ansehen</a>
+      <a class="btn btn-ghost" href="#install">Installation</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <h2>Warum dieses Tool?</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Lokal statt Cloud</h3>
+      <p>Kommerzielle Steuertools laden deine komplette Transaktionshistorie auf fremde Server – und kosten Abo-Gebühren. Hier läuft alles auf deinem Rechner: kein Upload, kein Account.</p>
+    </div>
+    <div class="card">
+      <h3>Nachvollziehbar gerechnet</h3>
+      <p>Die gesamte Rechenlogik ist quelloffen und durch eine Testsuite dokumentiert: FIFO je Kauf-Tranche, Jahresfrist per Datumsvergleich, EUR-Gebühren in der Kostenbasis.</p>
+    </div>
+    <div class="card">
+      <h3>Prüfnachweis inklusive</h3>
+      <p>Neben PDF-Zusammenfassung und Detail-CSV entsteht eine Arbeitsmappe mit der kompletten Herleitung: FIFO-Zuordnung, alle Original-Transaktionen, Restbestände je Asset.</p>
+    </div>
+    <div class="card">
+      <h3>Börsenübergreifend</h3>
+      <p>Mehrere Exporte werden zu einem FIFO-Bestand zusammengeführt – der Kauf auf Kraken liefert die Kostenbasis für den Verkauf auf Bitpanda. Warnungen bei Lücken in der Historie.</p>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <h2>In einer Minute loslegen</h2>
+  <pre><span class="c"># Installieren</span>
+pip install git+https://github.com/TheRealRoyalTS/Bitpanda-CSV-TO-Steuerbericht.git
+
+<span class="c"># Exporte in upload/ legen und ausführen – das Format wird automatisch erkannt</span>
+krypto-steuerbericht --year 2025 --name "Max Mustermann" \
+    --street "Musterstraße 1" --city "12345 Musterstadt"
+
+<span class="c"># Mehrere Börsen kombinieren</span>
+krypto-steuerbericht --input bitpanda.csv --input kraken-trades.csv --year 2025
+
+<span class="g">✔ PDF-Zusammenfassung · Detailnachweis (CSV/XLSX) · Prüfnachweis · Warnungen</span></pre>
+</section>
+
+<section>
+  <h2>Unterstützte Börsen</h2>
+  <table>
+    <tr><th>Börse</th><th>Export</th><th>Status</th></tr>
+    <tr><td>Bitpanda</td><td>Transaktions-Export (CSV / XLSX)</td><td class="ok">✔ unterstützt</td></tr>
+    <tr><td>Kraken</td><td>trades.csv (EUR-Paare)</td><td class="ok">✔ unterstützt</td></tr>
+    <tr><td>Deine Börse?</td><td colspan="2"><a style="color:var(--accent2)" href="https://github.com/TheRealRoyalTS/Bitpanda-CSV-TO-Steuerbericht/issues/new/choose">Adapter anfragen</a> oder selbst beisteuern – die Anleitung steht in der CONTRIBUTING.md</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="disclaimer">
+    <strong>Kein Steuerberatungs-Ersatz.</strong> Dieses Tool ist eine Berechnungshilfe und stellt keine
+    professionelle steuerliche Beratung dar. Die Ergebnisse dienen der Orientierung für die private
+    Steuererklärung; für verbindliche Auskünfte wende dich an eine*n Steuerberater*in oder das Finanzamt.
+    Keine Haftung für Richtigkeit, Vollständigkeit oder rechtliche Verwendbarkeit.
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <a href="https://github.com/TheRealRoyalTS/Bitpanda-CSV-TO-Steuerbericht">GitHub</a> ·
+    <a href="https://github.com/TheRealRoyalTS/Bitpanda-CSV-TO-Steuerbericht/blob/main/CONTRIBUTING.md">Mitmachen</a> ·
+    <a href="https://github.com/TheRealRoyalTS/Bitpanda-CSV-TO-Steuerbericht/blob/main/LICENSE">MIT-Lizenz</a>
+    <p style="margin-top:10px">Open-Source-Projekt von TheRealRoyalTS</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -19,8 +19,6 @@ Beratung (siehe README / Legal Notice).
 
 from collections import deque
 from dataclasses import dataclass, field
-from pathlib import Path
-
 import pandas as pd
 
 FIAT_CURRENCIES = {"EUR"}
@@ -40,32 +38,6 @@ class Warnings:
                 f"HINWEIS: {self.crypto_fees_skipped} Gebühr(en) in Kryptowährung "
                 "(z. B. BEST) wurden NICHT verrechnet."
             )
-
-
-def load_transactions(file_path: str | Path) -> pd.DataFrame:
-    """Liest einen Bitpanda-Export (CSV oder XLSX). Header beginnt in Zeile 7."""
-    file_path = Path(file_path)
-    if file_path.suffix.lower() in (".xlsx", ".xls"):
-        df = pd.read_excel(file_path, skiprows=6)
-    else:
-        df = pd.read_csv(file_path, skiprows=6)
-    df.columns = df.columns.str.strip()
-
-    required = {"Timestamp", "Transaction Type", "Amount Fiat", "Amount Asset", "Asset", "Asset class"}
-    missing = required - set(df.columns)
-    if missing:
-        raise ValueError(
-            f"Erwartete Spalten fehlen im Export: {sorted(missing)}. "
-            "Ist das ein Bitpanda-Transaktionsexport?"
-        )
-
-    df["Timestamp"] = pd.to_datetime(df["Timestamp"], utc=True)
-    df.sort_values(by="Timestamp", inplace=True)
-    df.reset_index(drop=True, inplace=True)
-    for col in ("Amount Fiat", "Amount Asset", "Fee"):
-        if col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
-    return df
 
 
 def _fiat_fee(row: pd.Series, warnings: Warnings) -> float:

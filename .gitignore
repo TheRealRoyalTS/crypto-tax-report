@@ -5,3 +5,11 @@ __pycache__/
 # Generierte Dateien
 *.pdf
 *.csv
+# Packaging
+*.egg-info/
+build/
+dist/
+
+# Uploads (echte Daten nie committen)
+upload/*
+!upload/.gitkeep

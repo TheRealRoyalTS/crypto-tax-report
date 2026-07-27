@@ -1,6 +1,21 @@
-# Crypto Tax Report Generator
+# Krypto-Steuerbericht
 
-Dieses Tool analysiert den Transaktions-Export von Bitpanda (CSV oder XLSX), berechnet Gewinne/Verluste nach der FIFO-Methode und erstellt einen nachvollziehbaren Report als PDF, CSV und XLSX für die deutsche Steuererklärung (Anlage SO).
+![Tests](https://github.com/TheRealRoyalTS/Bitpanda-CSV-TO-Steuerbericht/actions/workflows/tests.yml/badge.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+
+Erstellt aus den Transaktions-Exporten deiner Krypto-Börsen einen nachvollziehbaren Steuerreport für die deutsche Steuererklärung (Anlage SO): Gewinne/Verluste nach FIFO, Jahresfrist je Kauf-Tranche, Ausgabe als PDF, CSV, XLSX – inklusive vollständigem Prüfnachweis.
+
+**Läuft komplett lokal.** Deine Transaktionsdaten verlassen deinen Rechner nicht – kein Cloud-Upload, kein Account, kein Abo. Die gesamte Rechenlogik ist quelloffen und durch Tests dokumentiert.
+
+## Unterstützte Börsen
+
+| Börse | Export | Status |
+|---|---|---|
+| Bitpanda | Transaktions-Export (CSV/XLSX) | ✅ |
+| Kraken | trades.csv (EUR-Paare) | ✅ |
+| Weitere | [Adapter anfragen oder beisteuern](CONTRIBUTING.md) | 🙋 |
+
+Mehrere Exporte – auch verschiedener Börsen – können zusammen verarbeitet werden. Sie werden chronologisch zu **einem** FIFO-Bestand zusammengeführt: Ein Kauf auf Kraken liefert damit die Kostenbasis für einen späteren Verkauf auf Bitpanda.
 
 ## Legal Notice
 
@@ -9,41 +24,24 @@ Die generierten Dokumente und Berechnungen dienen lediglich als Unterstützung u
 Für die Einreichung beim Finanzamt oder rechtlich verbindliche Auskünfte wenden Sie sich bitte an eine*n Steuerberater*in oder das Finanzamt.
 Der Autor übernimmt keine Haftung für die Richtigkeit, Vollständigkeit oder rechtliche Verwendbarkeit der Ergebnisse.
 
-## Wie gerechnet wird
+## Installation & Usage
 
-- **FIFO je Asset**: Verkäufe verbrauchen die ältesten Käufe zuerst.
-- **Bewertung je Kauf-Tranche**: Ein Verkauf, der mehrere Käufe verbraucht, wird in Tranchen aufgeteilt – jede Tranche erhält anteiligen Erlös, eigene Anschaffungskosten und eine **eigene Haltedauer**. So wird ein Verkauf, der teils alte (steuerfreie) und teils junge (steuerbare) Bestände umfasst, korrekt getrennt.
-- **Jahresfrist per Datum**: Steuerfrei ist eine Tranche, wenn der Verkauf **nach Ablauf eines Jahres** ab Anschaffung erfolgt (Datumsvergleich, schaltjahrfest – keine 365-Tage-Zählung).
-- **Krypto-zu-Krypto-Tausch** (`trade`) zählt als Veräußerung der abgegebenen und Anschaffung der erhaltenen Coins.
-- **EUR-Gebühren** aus dem Export erhöhen die Anschaffungskosten (Kauf) bzw. mindern den Erlös (Verkauf).
-- **Fehlende Kaufhistorie**: Verkäufe von Beständen ohne erfasste Käufe (z. B. per Transfer von einer anderen Wallet/Börse eingegangen) werden mit Kostenbasis 0 angesetzt, **konservativ als steuerbar behandelt** und deutlich markiert (Warnung in der Konsole, Spalte „Kostenbasis unvollständig", Hinweis im PDF). Diese Positionen musst du manuell prüfen und ggf. um die echten Anschaffungsdaten ergänzen.
-- **Freigrenze**: Das PDF weist auf die Freigrenze des § 23 EStG hin (600 € bis 2023, 1.000 € ab 2024), wendet sie aber bewusst nicht automatisch an.
+```bash
+pip install git+https://github.com/TheRealRoyalTS/Bitpanda-CSV-TO-Steuerbericht.git
+```
 
-### Bekannte Grenzen
+Exporte in einen Ordner `upload/` legen (oder per `--input` angeben) und ausführen:
 
-- Gebühren in Kryptowährungen (z. B. BEST) werden nicht verrechnet, nur gezählt und gemeldet.
-- Staking-Rewards, Lending, Airdrops u. ä. werden nicht gesondert behandelt.
-- Transfers/Deposits liefern keine Kostenbasis (siehe oben).
+```bash
+krypto-steuerbericht --year 2025 --name "Max Mustermann" --street "Musterstraße 1" --city "12345 Musterstadt"
 
-## Usage
+# Mehrere Börsen kombinieren:
+krypto-steuerbericht --input bitpanda.csv --input kraken-trades.csv --year 2025
+```
 
-1. Requirements installieren:
+Das Format wird automatisch erkannt. Weitere Optionen: `--output-dir`, `--formats csv,xlsx,pdf`, siehe `krypto-steuerbericht --help`. Alternativ ohne Installation: Repo klonen und `python main.py …`.
 
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-2. Bitpanda-Export (CSV oder XLSX) in den Ordner `upload/` legen.
-
-3. Skript ausführen:
-
-   ```bash
-   python main.py --year 2025 --name "Max Mustermann" --street "Musterstraße 1" --city "12345 Musterstadt"
-   ```
-
-   Ohne `--input` wird automatisch die neueste Datei aus `upload/` verwendet. Weitere Optionen: `--output-dir`, `--formats csv,xlsx,pdf`. Alle Optionen: `python main.py --help`.
-
-Die Ausgabedateien landen im Ordner `output/`:
+### Ausgabedateien (`output/`)
 
 | Datei | Inhalt |
 |---|---|
@@ -52,17 +50,37 @@ Die Ausgabedateien landen im Ordner `output/`:
 | `Steuererklaerung_<Jahr>_Final.pdf` | Zusammenfassung für die Anlage SO |
 | `Steuerreport_<Jahr>_Pruefnachweis.xlsx` | Vollständiger Prüfnachweis: Zusammenfassung, FIFO-Zuordnung (Jahr + gesamt), alle Original-Transaktionen, Restbestände je Asset |
 
-Der Prüfnachweis ist für den Fall gedacht, dass das Finanzamt Belege anfordert: Er macht die komplette Herleitung vom Original-Export bis zum Ergebnis nachvollziehbar. Zusätzlich empfiehlt es sich, den unveränderten Bitpanda-Export selbst aufzubewahren.
+Der Prüfnachweis ist für den Fall gedacht, dass das Finanzamt Belege anfordert: Er macht die komplette Herleitung vom Original-Export bis zum Ergebnis nachvollziehbar. Zusätzlich empfiehlt es sich, die unveränderten Original-Exporte aufzubewahren.
 
-## Entwicklung
+## Wie gerechnet wird
+
+- **FIFO je Asset**: Verkäufe verbrauchen die ältesten Käufe zuerst – börsenübergreifend in einem gemeinsamen Bestand.
+- **Bewertung je Kauf-Tranche**: Ein Verkauf, der mehrere Käufe verbraucht, wird in Tranchen aufgeteilt – jede Tranche erhält anteiligen Erlös, eigene Anschaffungskosten und eine **eigene Haltedauer**.
+- **Jahresfrist per Datum**: Steuerfrei ist eine Tranche, wenn der Verkauf **nach Ablauf eines Jahres** ab Anschaffung erfolgt (Datumsvergleich, schaltjahrfest).
+- **Krypto-zu-Krypto-Tausch** zählt als Veräußerung der abgegebenen und Anschaffung der erhaltenen Coins.
+- **EUR-Gebühren** erhöhen die Anschaffungskosten (Kauf) bzw. mindern den Erlös (Verkauf).
+- **Fehlende Kaufhistorie**: Verkäufe von Beständen ohne erfasste Käufe werden mit Kostenbasis 0 angesetzt, **konservativ als steuerbar behandelt** und deutlich markiert (Konsole, Report-Spalte, PDF-Hinweis) – bitte manuell prüfen.
+- **Freigrenze**: Das PDF weist auf die Freigrenze des § 23 EStG hin (600 € bis 2023, 1.000 € ab 2024), wendet sie aber bewusst nicht automatisch an.
+
+### Bekannte Grenzen
+
+- Gebühren in Kryptowährungen (z. B. BEST) werden nicht verrechnet, nur gezählt und gemeldet.
+- Staking-Rewards, Lending, Airdrops u. ä. werden nicht gesondert behandelt.
+- Kraken: nur EUR-Paare; Trades in anderen Quote-Währungen werden übersprungen und gemeldet.
+
+## Datenschutz
+
+Alles läuft auf deinem Rechner. Das Tool baut keine Netzwerkverbindungen auf, sendet nichts an Dritte und speichert nichts außerhalb des `output/`-Ordners. Der `upload/`- und `output/`-Inhalt ist per `.gitignore` vom Versionieren ausgeschlossen, damit keine echten Daten versehentlich in ein Repo geraten.
+
+## Entwicklung & Beitragen
 
 ```bash
-pip install pytest
+pip install -e . pytest
 python -m pytest tests/
 ```
 
-Die Tests decken u. a. ab: Tranchen-Aufteilung über die Jahresfrist hinweg, fehlende Kaufhistorie, Schaltjahr-Grenzfälle der Jahresfrist, Gebührenverrechnung und Krypto-zu-Krypto-Tausch.
+Die Testsuite (18 Tests) deckt u. a. ab: Tranchen-Aufteilung über die Jahresfrist, fehlende Kaufhistorie, Schaltjahr-Grenzfälle, Gebühren, Krypto-zu-Krypto-Tausch, Adapter-Erkennung und börsenübergreifendes FIFO. **Neue Börsen-Adapter sind der wertvollste Beitrag** – die Anleitung steht in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file.
+MIT – siehe [LICENSE](LICENSE).

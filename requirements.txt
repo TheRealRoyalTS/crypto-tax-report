@@ -1,3 +1,5 @@
+# Abhängigkeiten stehen in pyproject.toml – Installation:
+#   pip install -e .
 pandas
 matplotlib
 openpyxl
