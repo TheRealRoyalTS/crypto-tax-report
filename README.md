@@ -27,7 +27,7 @@ Der Autor übernimmt keine Haftung für die Richtigkeit, Vollständigkeit oder r
 ## Installation & Usage
 
 ```bash
-pip install git+https://github.com/TheRealRoyalTS/crypto-tax-report.git
+pip install krypto-steuerbericht
 ```
 
 Exporte in einen Ordner `upload/` legen (oder per `--input` angeben) und ausführen:
