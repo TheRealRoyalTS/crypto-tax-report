@@ -11,8 +11,9 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from fifo import Warnings, calculate_fifo_gains, load_transactions, year_summary
-from report import write_master_csv, write_year_csv, write_year_pdf, write_year_xlsx
+from fifo import Warnings, load_transactions, run_fifo, year_summary
+from report import (write_audit_workbook, write_master_csv, write_year_csv,
+                    write_year_pdf, write_year_xlsx)
 
 
 def find_default_input(upload_dir: Path) -> Path | None:
@@ -54,7 +55,7 @@ def main() -> int:
         return 1
 
     warnings = Warnings()
-    gains = calculate_fifo_gains(df, warnings)
+    gains, holdings = run_fifo(df, warnings)
     warnings.report()
 
     if gains.empty:
@@ -78,6 +79,8 @@ def main() -> int:
         xlsx = write_year_xlsx(summary, output_dir)
         detail_file = detail_file or xlsx
         print(f"Detailnachweis (XLSX): '{xlsx}'")
+        audit = write_audit_workbook(summary, gains, df, holdings, output_dir)
+        print(f"Prüfnachweis (XLSX, inkl. aller Transaktionen): '{audit}'")
     if "pdf" in formats:
         pdf = write_year_pdf(summary, output_dir, args.name, args.street, args.city,
                              detail_file or master)

@@ -95,6 +95,15 @@ def calculate_fifo_gains(df: pd.DataFrame, warnings: Warnings | None = None) -> 
     Zeile **pro verbrauchter Kauf-Tranche** (nicht pro Verkauf), damit die
     Haltedauer je Tranche korrekt bewertet wird.
     """
+    gains, _ = run_fifo(df, warnings)
+    return gains
+
+
+def run_fifo(df: pd.DataFrame, warnings: Warnings | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Wie calculate_fifo_gains, liefert zusätzlich die verbleibenden Bestände
+    (offene Kauf-Tranchen) je Asset für den Prüfnachweis.
+    """
     if warnings is None:
         warnings = Warnings()
 
@@ -175,16 +184,33 @@ def calculate_fifo_gains(df: pd.DataFrame, warnings: Warnings | None = None) -> 
 
     gains = pd.DataFrame(records)
     if gains.empty:
-        return pd.DataFrame(columns=[
+        gains = pd.DataFrame(columns=[
             "sale_date", "asset", "quantity", "purchase_date", "proceeds_eur",
             "cost_basis_eur", "gain_loss_eur", "holding_period_days",
             "tax_free", "cost_basis_incomplete", "sale_year",
         ])
+    else:
+        for col in ("proceeds_eur", "cost_basis_eur", "gain_loss_eur"):
+            gains[col] = gains[col].round(2)
+        gains["sale_year"] = gains["sale_date"].dt.year
 
-    for col in ("proceeds_eur", "cost_basis_eur", "gain_loss_eur"):
-        gains[col] = gains[col].round(2)
-    gains["sale_year"] = gains["sale_date"].dt.year
-    return gains
+    # Verbleibende Bestände: offene Kauf-Tranchen je Asset
+    holding_rows = [
+        {
+            "asset": asset,
+            "purchase_date": lot["timestamp"],
+            "quantity": lot["quantity"],
+            "cost_per_unit_eur": round(lot["cost_per_unit"], 6),
+            "cost_basis_eur": round(lot["quantity"] * lot["cost_per_unit"], 2),
+        }
+        for asset, queue in sorted(purchase_queues.items())
+        for lot in queue
+        if lot["quantity"] > 1e-9
+    ]
+    holdings = pd.DataFrame(holding_rows, columns=[
+        "asset", "purchase_date", "quantity", "cost_per_unit_eur", "cost_basis_eur",
+    ])
+    return gains, holdings
 
 
 def exemption_limit(year: int) -> int:

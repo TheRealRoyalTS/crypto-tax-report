@@ -50,6 +50,9 @@ Die Ausgabedateien landen im Ordner `output/`:
 | `steuerreport_kryptogewinne_details.csv` | Master-Datei: alle Tranchen aller Jahre |
 | `Steuerreport_<Jahr>_Detailnachweis.csv/.xlsx` | Detailnachweis je Kauf-Tranche für das Steuerjahr |
 | `Steuererklaerung_<Jahr>_Final.pdf` | Zusammenfassung für die Anlage SO |
+| `Steuerreport_<Jahr>_Pruefnachweis.xlsx` | Vollständiger Prüfnachweis: Zusammenfassung, FIFO-Zuordnung (Jahr + gesamt), alle Original-Transaktionen, Restbestände je Asset |
+
+Der Prüfnachweis ist für den Fall gedacht, dass das Finanzamt Belege anfordert: Er macht die komplette Herleitung vom Original-Export bis zum Ergebnis nachvollziehbar. Zusätzlich empfiehlt es sich, den unveränderten Bitpanda-Export selbst aufzubewahren.
 
 ## Entwicklung
 

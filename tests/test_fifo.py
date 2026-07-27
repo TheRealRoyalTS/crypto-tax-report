@@ -167,3 +167,19 @@ class TestGeneral:
         gains = calculate_fifo_gains(make_df(rows))
         assert len(gains) == 1
         assert gains.iloc[0]["gain_loss_eur"] == pytest.approx(200)
+
+
+class TestHoldings:
+    def test_remaining_holdings_after_partial_sale(self):
+        from fifo import run_fifo
+        df = make_df([
+            row("2024-01-01T10:00:00Z", "buy", "incoming", 1000, 1.0),
+            row("2024-02-01T10:00:00Z", "buy", "incoming", 2000, 1.0),
+            row("2024-06-01T10:00:00Z", "sell", "outgoing", 1800, 1.5),
+        ])
+        _, holdings = run_fifo(df)
+        assert len(holdings) == 1
+        lot = holdings.iloc[0]
+        assert lot["asset"] == "BTC"
+        assert lot["quantity"] == pytest.approx(0.5)
+        assert lot["cost_basis_eur"] == pytest.approx(1000)  # 0.5 * 2000/BTC

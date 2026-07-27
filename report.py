@@ -59,6 +59,53 @@ def write_year_xlsx(summary: dict, output_dir: Path) -> Path:
     return path
 
 
+def write_audit_workbook(summary: dict, all_gains: pd.DataFrame, transactions: pd.DataFrame,
+                         holdings: pd.DataFrame, output_dir: Path) -> Path:
+    """
+    Vollständiger Prüfnachweis als Arbeitsmappe:
+      1. Zusammenfassung des Steuerjahres
+      2. FIFO-Zuordnung (jede Verkaufs-Tranche mit zugehörigem Kaufdatum/-kosten)
+      3. Alle Transaktionen aus dem Original-Export (unverändert)
+      4. Restbestände (offene Kauf-Tranchen) zum Ende des Exports
+    """
+    year = summary["year"]
+    path = output_dir / f"Steuerreport_{year}_Pruefnachweis.xlsx"
+
+    summary_df = pd.DataFrame([
+        ("Steuerjahr", year),
+        ("Methode", "FIFO, Bewertung je Kauf-Tranche, Jahresfrist per Datumsvergleich"),
+        ("Ergebnis innerhalb der Jahresfrist (EUR)", summary["taxable_result"]),
+        ("Ergebnis nach Ablauf der Jahresfrist, nicht steuerbar (EUR)", summary["tax_free_result"]),
+        ("Freigrenze § 23 EStG (EUR)", summary["exemption_limit"]),
+        ("Positionen mit unvollständiger Kaufhistorie", summary["incomplete_rows"]),
+        ("Anzahl Verkaufs-Tranchen im Jahr", len(summary["rows"])),
+        ("Hinweis", "Berechnungshilfe ohne Gewähr – keine steuerliche Beratung."),
+    ], columns=["Position", "Wert"])
+
+    tx = transactions.copy()
+    if "Timestamp" in tx.columns:
+        tx["Timestamp"] = pd.to_datetime(tx["Timestamp"], utc=True).dt.tz_localize(None)
+
+    hold = holdings.rename(columns={
+        "asset": "Asset", "purchase_date": "Kaufdatum", "quantity": "Menge",
+        "cost_per_unit_eur": "Kosten je Einheit (EUR)", "cost_basis_eur": "Anschaffungskosten (EUR)",
+    }).copy()
+    if not hold.empty:
+        hold["Kaufdatum"] = pd.to_datetime(hold["Kaufdatum"], utc=True).dt.tz_localize(None)
+
+    with pd.ExcelWriter(path, engine="openpyxl") as writer:
+        summary_df.to_excel(writer, index=False, sheet_name="Zusammenfassung")
+        _german_df(summary["rows"]).to_excel(writer, index=False, sheet_name=f"FIFO-Zuordnung {year}")
+        _german_df(all_gains).to_excel(writer, index=False, sheet_name="FIFO-Zuordnung alle Jahre")
+        tx.to_excel(writer, index=False, sheet_name="Alle Transaktionen")
+        hold.to_excel(writer, index=False, sheet_name="Restbestände")
+        for ws in writer.sheets.values():
+            for column_cells in ws.columns:
+                width = max((len(str(c.value)) for c in column_cells if c.value is not None), default=8)
+                ws.column_dimensions[column_cells[0].column_letter].width = min(width + 2, 60)
+    return path
+
+
 def write_year_pdf(summary: dict, output_dir: Path, user_name: str, street: str, city_zip: str,
                    detail_file: Path) -> Path:
     year = summary["year"]
