@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling >= 1.26"]
+build-backend = "hatchling.build"
 
 [project]
 name = "krypto-steuerbericht"
@@ -19,5 +19,5 @@ Repository = "https://github.com/TheRealRoyalTS/crypto-tax-report"
 [project.scripts]
 krypto-steuerbericht = "steuerbericht.cli:main"
 
-[tool.setuptools.packages.find]
-include = ["steuerbericht*"]
+[tool.hatch.build.targets.wheel]
+packages = ["steuerbericht"]
