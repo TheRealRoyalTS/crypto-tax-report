@@ -30,6 +30,13 @@ Der Autor übernimmt keine Haftung für die Richtigkeit, Vollständigkeit oder r
 pip install krypto-steuerbericht
 ```
 
+**Debian/Ubuntu (auch Chromebook-Linux/Crostini):** Neuere Debian-Systeme blockieren systemweites `pip install` (PEP 668). Der empfohlene Weg ist dort [pipx](https://pipx.pypa.io/):
+
+```bash
+sudo apt install pipx && pipx ensurepath
+pipx install krypto-steuerbericht
+```
+
 Exporte in einen Ordner `upload/` legen (oder per `--input` angeben) und ausführen:
 
 ```bash
