@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "krypto-steuerbericht"
-version = "1.0.0"
+version = "1.0.1"
 description = "Krypto-Steuerreports (FIFO, § 23 EStG) aus Börsen-Exporten – lokal, transparent, Open Source"
 readme = "README.md"
 requires-python = ">=3.10"
