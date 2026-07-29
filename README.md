@@ -13,7 +13,7 @@ Erstellt aus den Transaktions-Exporten deiner Krypto-Börsen einen nachvollziehb
 |---|---|---|
 | Bitpanda | Transaktions-Export (CSV/XLSX) | ✅ |
 | Kraken | trades.csv (EUR-Paare) | ✅ |
-| Weitere | [Adapter anfragen oder beisteuern](CONTRIBUTING.md) | 🙋 |
+| Weitere | [Adapter anfragen oder beisteuern](https://github.com/TheRealRoyalTS/crypto-tax-report/blob/main/CONTRIBUTING.md) | 🙋 |
 
 Mehrere Exporte – auch verschiedener Börsen – können zusammen verarbeitet werden. Sie werden chronologisch zu **einem** FIFO-Bestand zusammengeführt: Ein Kauf auf Kraken liefert damit die Kostenbasis für einen späteren Verkauf auf Bitpanda.
 
@@ -86,8 +86,8 @@ pip install -e . pytest
 python -m pytest tests/
 ```
 
-Die Testsuite (18 Tests) deckt u. a. ab: Tranchen-Aufteilung über die Jahresfrist, fehlende Kaufhistorie, Schaltjahr-Grenzfälle, Gebühren, Krypto-zu-Krypto-Tausch, Adapter-Erkennung und börsenübergreifendes FIFO. **Neue Börsen-Adapter sind der wertvollste Beitrag** – die Anleitung steht in [CONTRIBUTING.md](CONTRIBUTING.md).
+Die Testsuite (18 Tests) deckt u. a. ab: Tranchen-Aufteilung über die Jahresfrist, fehlende Kaufhistorie, Schaltjahr-Grenzfälle, Gebühren, Krypto-zu-Krypto-Tausch, Adapter-Erkennung und börsenübergreifendes FIFO. **Neue Börsen-Adapter sind der wertvollste Beitrag** – die Anleitung steht in [CONTRIBUTING.md](https://github.com/TheRealRoyalTS/crypto-tax-report/blob/main/CONTRIBUTING.md).
 
 ## License
 
-MIT – siehe [LICENSE](LICENSE).
+MIT – siehe [LICENSE](https://github.com/TheRealRoyalTS/crypto-tax-report/blob/main/LICENSE).
