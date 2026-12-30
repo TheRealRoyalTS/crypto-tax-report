@@ -13,3 +13,4 @@ dist/
 # Uploads (echte Daten nie committen)
 upload/*
 !upload/.gitkeep
+output/

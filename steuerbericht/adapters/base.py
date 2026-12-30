@@ -4,12 +4,15 @@ kanonische Transaktionsschema, das die FIFO-Berechnung erwartet.
 
 Kanonische Spalten (DataFrame):
     Timestamp         tz-aware datetime (UTC)
-    Transaction Type  'buy' | 'sell' | 'trade'
+    Transaction Type  'buy' | 'sell' | 'trade' | 'reward'
+                      ('reward' = Staking-Belohnung o. Ä.: Anschaffung zum
+                      Marktwert, zugleich Einkünfte nach § 22 Nr. 3 EStG)
     In/Out            'incoming' | 'outgoing' (relevant für 'trade')
     Amount Fiat       Betrag in EUR (Erlös bzw. Kaufpreis, ohne Gebühr)
     Amount Asset      Menge des Assets
     Asset             Ticker, z. B. 'BTC'
-    Asset class       'Cryptocurrency' (andere Zeilen werden ignoriert)
+    Asset class       'Cryptocurrency' oder 'Fremdwährung' (z. B. USD);
+                      andere Zeilen werden ignoriert
     Fee               Gebühr (Zahl, 0 wenn keine)
     Fee asset         Währung der Gebühr, z. B. 'EUR' oder 'BEST'
 

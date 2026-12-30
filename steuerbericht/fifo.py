@@ -23,6 +23,13 @@ import pandas as pd
 
 FIAT_CURRENCIES = {"EUR"}
 
+# Asset-Klassen, die im FIFO-Bestand geführt werden. Fremdwährung (z. B. USD aus
+# USD-Paaren) ist ein „anderes Wirtschaftsgut“ i. S. d. § 23 Abs. 1 S. 1 Nr. 2 EStG.
+FIFO_ASSET_CLASSES = {"Cryptocurrency", "Fremdwährung"}
+
+# Freigrenze für sonstige Einkünfte (§ 22 Nr. 3 S. 2 EStG), z. B. Staking-Rewards
+REWARD_EXEMPTION_LIMIT = 256
+
 
 @dataclass
 class Warnings:
@@ -82,7 +89,7 @@ def run_fifo(df: pd.DataFrame, warnings: Warnings | None = None) -> tuple[pd.Dat
     purchase_queues: dict[str, deque] = {}
     records: list[dict] = []
 
-    crypto = df[df["Asset class"] == "Cryptocurrency"]
+    crypto = df[df["Asset class"].isin(FIFO_ASSET_CLASSES)]
 
     for _, row in crypto.iterrows():
         asset = row["Asset"]
@@ -95,7 +102,8 @@ def run_fifo(df: pd.DataFrame, warnings: Warnings | None = None) -> tuple[pd.Dat
 
         queue = purchase_queues.setdefault(asset, deque())
 
-        is_buy = tx_type == "buy" or (tx_type == "trade" and in_out == "incoming")
+        # 'reward': Anschaffung zum Marktwert bei Zufluss (Haltefrist beginnt neu)
+        is_buy = tx_type in ("buy", "reward") or (tx_type == "trade" and in_out == "incoming")
         is_sell = tx_type == "sell" or (tx_type == "trade" and in_out == "outgoing")
 
         if is_buy and amount_asset > 0:
@@ -201,4 +209,25 @@ def year_summary(gains: pd.DataFrame, year: int) -> dict:
         "tax_free_result": round(float(df_year[df_year["tax_free"]]["gain_loss_eur"].sum()), 2) if not df_year.empty else 0.0,
         "incomplete_rows": int(df_year["cost_basis_incomplete"].sum()) if not df_year.empty else 0,
         "exemption_limit": exemption_limit(year),
+    }
+
+
+def reward_summary(transactions: pd.DataFrame, year: int) -> dict:
+    """
+    Staking-Rewards u. Ä. eines Jahres als sonstige Einkünfte (§ 22 Nr. 3 EStG):
+    Wert in EUR im Zeitpunkt des Zuflusses.
+    """
+    rewards = transactions[transactions["Transaction Type"] == "reward"]
+    rows = rewards[rewards["Timestamp"].dt.year == year]
+    rows = pd.DataFrame({
+        "date": rows["Timestamp"],
+        "asset": rows["Asset"],
+        "quantity": rows["Amount Asset"],
+        "value_eur": rows["Amount Fiat"].astype(float),
+    }).reset_index(drop=True)
+    return {
+        "year": year,
+        "rows": rows,
+        "total_eur": round(float(rows["value_eur"].sum()), 2),
+        "exemption_limit": REWARD_EXEMPTION_LIMIT,
     }

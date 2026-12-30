@@ -35,6 +35,21 @@ def _fmt_eur(value: float) -> str:
     return f"{value:,.2f} EUR".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+def _german_rewards_df(rows: pd.DataFrame) -> pd.DataFrame:
+    df = rows.rename(columns={
+        "date": "Zuflussdatum", "asset": "Asset", "quantity": "Menge", "value_eur": "Wert bei Zufluss (EUR)",
+    }).copy()
+    df["Zuflussdatum"] = pd.to_datetime(df["Zuflussdatum"], utc=True).dt.tz_localize(None)
+    df["Wert bei Zufluss (EUR)"] = df["Wert bei Zufluss (EUR)"].round(4)
+    return df
+
+
+def write_rewards_csv(rewards: dict, output_dir: Path) -> Path:
+    path = output_dir / f"Steuerreport_{rewards['year']}_Staking_Rewards.csv"
+    _german_rewards_df(rewards["rows"]).to_csv(path, index=False, decimal=",", sep=";")
+    return path
+
+
 def write_master_csv(gains: pd.DataFrame, output_dir: Path) -> Path:
     path = output_dir / "steuerreport_kryptogewinne_details.csv"
     gains.to_csv(path, index=False)
@@ -60,18 +75,19 @@ def write_year_xlsx(summary: dict, output_dir: Path) -> Path:
 
 
 def write_audit_workbook(summary: dict, all_gains: pd.DataFrame, transactions: pd.DataFrame,
-                         holdings: pd.DataFrame, output_dir: Path) -> Path:
+                         holdings: pd.DataFrame, output_dir: Path, rewards: dict | None = None) -> Path:
     """
     Vollständiger Prüfnachweis als Arbeitsmappe:
       1. Zusammenfassung des Steuerjahres
       2. FIFO-Zuordnung (jede Verkaufs-Tranche mit zugehörigem Kaufdatum/-kosten)
       3. Alle Transaktionen aus dem Original-Export (unverändert)
       4. Restbestände (offene Kauf-Tranchen) zum Ende des Exports
+      5. Staking-Rewards u. Ä. des Jahres (§ 22 Nr. 3 EStG), falls vorhanden
     """
     year = summary["year"]
     path = output_dir / f"Steuerreport_{year}_Pruefnachweis.xlsx"
 
-    summary_df = pd.DataFrame([
+    summary_rows = [
         ("Steuerjahr", year),
         ("Methode", "FIFO, Bewertung je Kauf-Tranche, Jahresfrist per Datumsvergleich"),
         ("Ergebnis innerhalb der Jahresfrist (EUR)", summary["taxable_result"]),
@@ -79,8 +95,14 @@ def write_audit_workbook(summary: dict, all_gains: pd.DataFrame, transactions: p
         ("Freigrenze § 23 EStG (EUR)", summary["exemption_limit"]),
         ("Positionen mit unvollständiger Kaufhistorie", summary["incomplete_rows"]),
         ("Anzahl Verkaufs-Tranchen im Jahr", len(summary["rows"])),
-        ("Hinweis", "Berechnungshilfe ohne Gewähr – keine steuerliche Beratung."),
-    ], columns=["Position", "Wert"])
+    ]
+    if rewards is not None and not rewards["rows"].empty:
+        summary_rows += [
+            ("Staking-Rewards u. Ä., Wert bei Zufluss (EUR, § 22 Nr. 3 EStG)", rewards["total_eur"]),
+            ("Freigrenze § 22 Nr. 3 EStG (EUR)", rewards["exemption_limit"]),
+        ]
+    summary_rows.append(("Hinweis", "Berechnungshilfe ohne Gewähr – keine steuerliche Beratung."))
+    summary_df = pd.DataFrame(summary_rows, columns=["Position", "Wert"])
 
     tx = transactions.copy()
     if "Timestamp" in tx.columns:
@@ -99,6 +121,9 @@ def write_audit_workbook(summary: dict, all_gains: pd.DataFrame, transactions: p
         _german_df(all_gains).to_excel(writer, index=False, sheet_name="FIFO-Zuordnung alle Jahre")
         tx.to_excel(writer, index=False, sheet_name="Alle Transaktionen")
         hold.to_excel(writer, index=False, sheet_name="Restbestände")
+        if rewards is not None and not rewards["rows"].empty:
+            _german_rewards_df(rewards["rows"]).to_excel(
+                writer, index=False, sheet_name=f"Staking-Rewards {year}")
         for ws in writer.sheets.values():
             for column_cells in ws.columns:
                 width = max((len(str(c.value)) for c in column_cells if c.value is not None), default=8)
@@ -107,7 +132,7 @@ def write_audit_workbook(summary: dict, all_gains: pd.DataFrame, transactions: p
 
 
 def write_year_pdf(summary: dict, output_dir: Path, user_name: str, street: str, city_zip: str,
-                   detail_file: Path) -> Path:
+                   detail_file: Path, rewards: dict | None = None) -> Path:
     year = summary["year"]
     taxable_result = summary["taxable_result"]
     is_loss = taxable_result < 0
@@ -170,6 +195,16 @@ def write_year_pdf(summary: dict, output_dir: Path, user_name: str, street: str,
     proof = f"Ein detaillierter Nachweis je Kauf-Tranche befindet sich in: '{detail_file.name}'"
     ax.text(0.5, 0.22, textwrap.fill(proof, 85), ha="center", va="top", fontsize=9,
             bbox=dict(boxstyle="round,pad=0.4", fc=COLORS["background"], ec=COLORS["secondary"], ls="--"))
+
+    if rewards is not None and not rewards["rows"].empty:
+        reward_note = (
+            f"Staking-Rewards u. Ä. {year} (sonstige Einkünfte, § 22 Nr. 3 EStG): "
+            f"{_fmt_eur(rewards['total_eur'])} Wert bei Zufluss ({len(rewards['rows'])} Gutschriften). "
+            f"Freigrenze {rewards['exemption_limit']} EUR für alle Einkünfte dieser Art zusammen. "
+            f"Separat in der Anlage SO anzugeben; Einzelnachweis im Prüfnachweis."
+        )
+        ax.text(0.5, 0.14, textwrap.fill(reward_note, 95), ha="center", va="top", fontsize=8.5,
+                color=COLORS["text"])
 
     disclaimer = ("Automatisch erstellte Berechnungshilfe ohne Gewähr – keine steuerliche Beratung. "
                   "Erstellt mit Bitpanda-CSV-TO-Steuerbericht.")
