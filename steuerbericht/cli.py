@@ -12,8 +12,8 @@ from datetime import date
 from pathlib import Path
 
 from steuerbericht.adapters import SUPPORTED, load_files
-from steuerbericht.fifo import Warnings, run_fifo, year_summary
-from steuerbericht.report import (write_audit_workbook, write_master_csv,
+from steuerbericht.fifo import Warnings, reward_summary, run_fifo, year_summary
+from steuerbericht.report import (write_audit_workbook, write_master_csv, write_rewards_csv,
                                   write_year_csv, write_year_pdf, write_year_xlsx)
 
 
@@ -63,6 +63,13 @@ def main() -> int:
     gains, holdings = run_fifo(df, warnings)
     warnings.report()
 
+    rewards = reward_summary(df, args.year)
+    if not rewards["rows"].empty:
+        if "csv" in formats:
+            print(f"Staking-Rewards (CSV): '{write_rewards_csv(rewards, output_dir)}'")
+        print(f"Staking-Rewards {args.year} (§ 22 Nr. 3 EStG): {rewards['total_eur']:.2f} EUR "
+              f"aus {len(rewards['rows'])} Gutschriften, Freigrenze {rewards['exemption_limit']} EUR.")
+
     if gains.empty:
         print("Keine Verkäufe von Kryptowährungen im Export gefunden – nichts zu berichten.")
         return 0
@@ -84,11 +91,11 @@ def main() -> int:
         xlsx = write_year_xlsx(summary, output_dir)
         detail_file = detail_file or xlsx
         print(f"Detailnachweis (XLSX): '{xlsx}'")
-        audit = write_audit_workbook(summary, gains, df, holdings, output_dir)
+        audit = write_audit_workbook(summary, gains, df, holdings, output_dir, rewards)
         print(f"Prüfnachweis (XLSX, inkl. aller Transaktionen): '{audit}'")
     if "pdf" in formats:
         pdf = write_year_pdf(summary, output_dir, args.name, args.street, args.city,
-                             detail_file or master)
+                             detail_file or master, rewards)
         print(f"PDF-Zusammenfassung: '{pdf}'")
 
     print(f"\nErgebnis {args.year}: innerhalb Jahresfrist {summary['taxable_result']:.2f} EUR, "
